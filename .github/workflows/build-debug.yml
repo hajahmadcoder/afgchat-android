@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 120
     steps:
       - name: Checkout (with submodules)
@@ -43,3 +45,15 @@ jobs:
           name: afgchat-debug-apk
           path: TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: warn
+
+      - name: Publish APK as GitHub Release (direct download link)
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=$(find TMessagesProj_App/build/outputs/apk -name '*.apk' | head -n1)
+          cp "$APK" afgchat-debug.apk
+          gh release create "debug-${{ github.run_number }}" afgchat-debug.apk \
+            --title "AFGCHAT debug build ${{ github.run_number }}" \
+            --notes "Debug build from branch afgchat/ci-build" \
+            --prerelease --target ${{ github.sha }}
