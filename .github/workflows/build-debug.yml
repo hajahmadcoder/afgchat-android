@@ -1,6 +1,8 @@
 name: Build AFGCHAT APK (debug, arm64)
 
 on:
+  push:
+    branches: [ 'afgchat/ci-build' ]
   workflow_dispatch:
 
 jobs:
